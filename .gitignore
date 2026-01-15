@@ -1,0 +1,60 @@
+# =========================
+# Python / Django
+# =========================
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# =========================
+# Virtual Environment
+# =========================
+env/
+venv/
+ENV/
+.env/
+
+# =========================
+# Django files
+# =========================
+db.sqlite3
+*.log
+local_settings.py
+
+# =========================
+# Migrations cache (keep migrations themselves!)
+# =========================
+**/migrations/__pycache__/
+
+# =========================
+# Static & Media (if any)
+# =========================
+staticfiles/
+media/
+
+# =========================
+# IDE / Editor
+# =========================
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# =========================
+# OS files
+# =========================
+.DS_Store
+Thumbs.db
+
+# =========================
+# Test & coverage
+# =========================
+.coverage
+htmlcov/
+
+# =========================
+# Build / packaging
+# =========================
+build/
+dist/
+*.egg-info/
