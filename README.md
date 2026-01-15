@@ -55,17 +55,7 @@ A simple Order Management REST API built using Django and Django REST Framework,
    ```
 
 
-6. **Run Development Server**
-   ```powershell
-   # Windows PowerShell
-   python manage.py runserver
-   ```
-   ```bash
-   # macOS/Linux
-   python3 manage.py runserver
-   ```
-
-7. **Create Superuser** (Optional)
+6. **Create Superuser** 
    ```powershell
    # Windows PowerShell
    python manage.py createsuperuser
@@ -76,12 +66,25 @@ A simple Order Management REST API built using Django and Django REST Framework,
    ```
    Follow the prompts to create an admin user.
 
+7. **Run Development Server**
+   ```powershell
+   # Windows PowerShell
+   python manage.py runserver
+   ```
+   ```bash
+   # macOS/Linux
+   python3 manage.py runserver
+   ```
+
+
+
 The API will be available at `http://127.0.0.1:8000/`
 
 
 ## API Endpoints 
 
-### 🔐 JWT Authentication
+
+##  🔐 JWT Authentication
 
 The API implements JWT (JSON Web Token) authentication using `djangorestframework-simplejwt` for secure user authentication:
 
@@ -90,11 +93,10 @@ The API implements JWT (JSON Web Token) authentication using `djangorestframewor
   - **Refresh Token**: Long-lived token (7 days) for obtaining new access tokens & logout
 
 
+-------
 
 
-
-
-###  👤 User APIs
+### 👤 User APIs
 
 
 ### 1. ➕ Register User (Customer)
@@ -115,7 +117,7 @@ Response
 
 ```json
 {
-    "id": 4,
+    "id": 2,
     "username": "john",
     "refresh": "refresh_token",
     "access": "access_token"
@@ -174,7 +176,7 @@ Response
 
 `POST /api/users/logout/`
 
-`Headers`
+`Headers`:Add the Access Token of the user in HTTP Header 
 
 ```http
 
@@ -202,10 +204,15 @@ Reponse
 
 ```
 
+------
+
+
 ## 📦 Product APIs (Admin Only)
 
+- Login as Admin with Admin Username and Password and get the access token
 
-`Headers`
+
+`Headers`: Add the Access Token of the **Admin** from Admin Login
 
 ```http
 
@@ -215,6 +222,9 @@ Authorization: Bearer <access_token>
 
 
 ### ➕ Create Product
+
+------
+
 
 `POST /api/products/`
 
@@ -232,16 +242,16 @@ Response
 
 ```json 
 {
-    "id": 6,
+    "id": 1,
     "name": "Laptop",
     "price": "55000.00",
     "stock": 10
 }
 ```
+------
+
 
 ### 📄 List Products(Public Endpoint)
-
-
 
 
 
@@ -265,11 +275,113 @@ Response
 
 ```
 
+`GET /api/products/1`
+
+
+
+Response 
+
+
+```json 
+[
+  {
+    "id": 1,
+    "name": "Laptop",
+    "price": "55000.00",
+    "stock": 10
+  }
+]
+
+```
+------
+
 
 ### ✏️ Update Product (Admin Only)
+-----
 
 
-`Headers`
+- Login as Admin with Admin Username and Password and get the access token 
+
+
+`Headers`: Add the Access Token of **Admin** from the login of Admin User in Headers..
+
+```http
+
+Authorization: Bearer <access_token>
+
+```
+
+`PUT /api/products/1/`
+
+Request 
+
+`Updated the stocks to 19`
+
+```json 
+{
+    "name": "Laptop",
+    "price": "55000.00",
+    "stock": 19
+}
+```
+
+Response 
+
+```json 
+{
+    "id": 1,
+    "name": "Laptop",
+    "price": "55000.00",
+    "stock": 19
+}
+```
+
+`PATCH /api/products/1/`
+
+Request 
+
+```json 
+{
+    "stock": 20
+}
+```
+
+
+Response 
+
+```json 
+{
+    "id": 1,
+    "name": "Laptop",
+    "price": "55000.00",
+    "stock": 20
+}
+
+```
+
+
+`DELETE /api/products/1/`
+
+
+Response 
+
+```json 
+// Status: 204 No Content
+// (Empty response body is correct for successful deletion)
+
+```
+------
+
+
+## 🧾 Order APIs
+
+------
+
+
+
+## ➕ Create Order (Customer)
+
+`Headers`:Add the Access Token of the user in HTTP Header 
 
 ```http
 
@@ -278,92 +390,72 @@ Authorization: Bearer <access_token>
 ```
 
 
-Request 
-
-`Updated the stocks to 15`
-
-```json 
-{
-    "id": 1,
-    "name": "Laptop",
-    "price": "55000.00",
-    "stock": 15
-}
-```
-
-Response 
-
-```json 
-{
-    "id": 1,
-    "name": "Laptop",
-    "price": "55000.00",
-    "stock": 15
-}
-```
-
-
-## 🧾 Order APIs
-
-
-## ➕ Create Order (Customer)
-
-
-
 `POST /api/orders/`
 
 
 Request
-
+- Make sure two or more products were created using **admin** 
+- provide the product_id and quantity from the **public product endpoint**
 ```json 
 {
   "items": [
     {
-      "product_id": 1,
+      "product_id": 2,
       "quantity": 2
     },
     {
-      "product_id": 2,
+      "product_id": 3,
       "quantity": 1
     }
   ]
 }
 ```
 
+
 Response 
 
 ```json 
 {
-    "id": 4,
-    "user": 4,
+    "id": 1,
+    "user": 2,
     "customer_name": "john",
     "status": "PLACED",
     "items": [
         {
-            "id": 6,
-            "product": 1,
-            "product_name": "KeyBoard",
+            "id": 1,
+            "product": 2,
+            "product_name": "Laptop",
             "quantity": 2,
-            "price": "999.99",
-            "subtotal": "1999.98"
+            "price": "55000.00",
+            "subtotal": "110000.00"
         },
         {
-            "id": 7,
-            "product": 2,
-            "product_name": "Organic Coffee Beans 1kg",
+            "id": 2,
+            "product": 3,
+            "product_name": "Keyboard",
             "quantity": 1,
-            "price": "18.99",
-            "subtotal": "18.99"
+            "price": "1200.00",
+            "subtotal": "1200.00"
         }
     ],
-    "total_amount": 2018.97,
-    "created_at": "2026-01-15T14:09:54.151420Z"
+    "total_amount": 111200.0,
+    "created_at": "2026-01-15T16:15:18.032691Z"
 }
 ```
 
 ### 📄 List Orders
 
+`Headers`:Add the Access Token of the user in HTTP Header 
+
+```http
+
+Authorization: Bearer <access_token>
+
+```
+
 Customer (own orders)
+
+- Customer can see only their orders 
 
 `GET /api/orders/`
 
@@ -373,30 +465,30 @@ Response
 ```json
 [
     {
-        "id": 4,
-        "user": 4,
+        "id": 1,
+        "user": 2,
         "customer_name": "john",
         "status": "PLACED",
         "items": [
             {
-                "id": 6,
-                "product": 1,
-                "product_name": "KeyBoard",
+                "id": 1,
+                "product": 2,
+                "product_name": "Laptop",
                 "quantity": 2,
-                "price": "999.99",
-                "subtotal": "1999.98"
+                "price": "55000.00",
+                "subtotal": "110000.00"
             },
             {
-                "id": 7,
-                "product": 2,
-                "product_name": "Organic Coffee Beans 1kg",
+                "id": 2,
+                "product": 3,
+                "product_name": "Keyboard",
                 "quantity": 1,
-                "price": "18.99",
-                "subtotal": "18.99"
+                "price": "1200.00",
+                "subtotal": "1200.00"
             }
         ],
-        "total_amount": 2018.97,
-        "created_at": "2026-01-15T14:09:54.151420Z"
+        "total_amount": 111200.0,
+        "created_at": "2026-01-15T16:15:18.032691Z"
     }
 ]
 ```
@@ -405,6 +497,17 @@ Response
 
 Admin (all orders)
 
+- Admin Can See All Orders made by all users 
+
+
+`Headers`:Add the Access Token of the Admin in HTTP Header 
+
+```http
+
+Authorization: Bearer <access_token>
+
+```
+
 `GET /api/orders/`
 
 
@@ -412,99 +515,29 @@ Admin (all orders)
 [
     {
         "id": 1,
-        "user": 1,
-        "customer_name": "Hari",
-        "status": "SHIPPED",
-        "items": [
-            {
-                "id": 1,
-                "product": 2,
-                "product_name": "Organic Coffee Beans 1kg",
-                "quantity": 2,
-                "price": "18.99",
-                "subtotal": "37.98"
-            },
-            {
-                "id": 2,
-                "product": 3,
-                "product_name": "Green Tea Box (50 bags)",
-                "quantity": 1,
-                "price": "12.99",
-                "subtotal": "12.99"
-            }
-        ],
-        "total_amount": 50.97,
-        "created_at": "2026-01-15T11:35:56.454954Z"
-    },
-    {
-        "id": 2,
-        "user": 1,
-        "customer_name": "Hari",
-        "status": "placed",
-        "items": [
-            {
-                "id": 3,
-                "product": 2,
-                "product_name": "Organic Coffee Beans 1kg",
-                "quantity": 2,
-                "price": "18.99",
-                "subtotal": "37.98"
-            },
-            {
-                "id": 4,
-                "product": 3,
-                "product_name": "Green Tea Box (50 bags)",
-                "quantity": 1,
-                "price": "12.99",
-                "subtotal": "12.99"
-            }
-        ],
-        "total_amount": 50.97,
-        "created_at": "2026-01-15T11:39:52.600794Z"
-    },
-    {
-        "id": 3,
-        "user": 3,
-        "customer_name": "Arun",
-        "status": "placed",
-        "items": [
-            {
-                "id": 5,
-                "product": 1,
-                "product_name": "KeyBoard",
-                "quantity": 1,
-                "price": "999.99",
-                "subtotal": "999.99"
-            }
-        ],
-        "total_amount": 999.99,
-        "created_at": "2026-01-15T11:56:21.585685Z"
-    },
-    {
-        "id": 4,
-        "user": 4,
+        "user": 2,
         "customer_name": "john",
         "status": "PLACED",
         "items": [
             {
-                "id": 6,
-                "product": 1,
-                "product_name": "KeyBoard",
+                "id": 1,
+                "product": 2,
+                "product_name": "Laptop",
                 "quantity": 2,
-                "price": "999.99",
-                "subtotal": "1999.98"
+                "price": "55000.00",
+                "subtotal": "110000.00"
             },
             {
-                "id": 7,
-                "product": 2,
-                "product_name": "Organic Coffee Beans 1kg",
+                "id": 2,
+                "product": 3,
+                "product_name": "Keyboard",
                 "quantity": 1,
-                "price": "18.99",
-                "subtotal": "18.99"
+                "price": "1200.00",
+                "subtotal": "1200.00"
             }
         ],
-        "total_amount": 2018.97,
-        "created_at": "2026-01-15T14:09:54.151420Z"
+        "total_amount": 111200.0,
+        "created_at": "2026-01-15T16:15:18.032691Z"
     }
 ]
 ```
@@ -513,7 +546,18 @@ Admin (all orders)
 🔍 Retrieve Order Details
 
 
-user-specific 
+Customer-specific 
+
+
+- Customers can only retrieve their own orders only
+
+`Headers`:Add the Access Token of the user in HTTP Header 
+
+```http
+
+Authorization: Bearer <access_token>
+
+```
 
 `GET /api/orders/{id}/`
 
@@ -523,78 +567,99 @@ Response
 
 ```json 
 {
-    "id": 4,
-    "user": 4,
+    "id": 1,
+    "user": 2,
     "customer_name": "john",
     "status": "PLACED",
     "items": [
         {
-            "id": 6,
-            "product": 1,
-            "product_name": "KeyBoard",
+            "id": 1,
+            "product": 2,
+            "product_name": "Laptop",
             "quantity": 2,
-            "price": "999.99",
-            "subtotal": "1999.98"
+            "price": "55000.00",
+            "subtotal": "110000.00"
         },
         {
-            "id": 7,
-            "product": 2,
-            "product_name": "Organic Coffee Beans 1kg",
+            "id": 2,
+            "product": 3,
+            "product_name": "Keyboard",
             "quantity": 1,
-            "price": "18.99",
-            "subtotal": "18.99"
+            "price": "1200.00",
+            "subtotal": "1200.00"
         }
     ],
-    "total_amount": 2018.97,
-    "created_at": "2026-01-15T14:09:54.151420Z"
+    "total_amount": 111200.0,
+    "created_at": "2026-01-15T16:15:18.032691Z"
 }
 ```
 
 
 Admin-specific 
 
+- Admin can access any order
+
+
+`Headers`:Add the Access Token of the Admin in HTTP Header 
+
+```http
+
+Authorization: Bearer <access_token>
+
+```
+
+
 `GET /api/orders/{id}/`
 
 
-Admin can access any order 
+
 
 
 Response 
 
 ```json 
 {
-    "id": 4,
-    "user": 4,
+    "id": 1,
+    "user": 2,
     "customer_name": "john",
     "status": "PLACED",
     "items": [
         {
-            "id": 6,
-            "product": 1,
-            "product_name": "KeyBoard",
+            "id": 1,
+            "product": 2,
+            "product_name": "Laptop",
             "quantity": 2,
-            "price": "999.99",
-            "subtotal": "1999.98"
+            "price": "55000.00",
+            "subtotal": "110000.00"
         },
         {
-            "id": 7,
-            "product": 2,
-            "product_name": "Organic Coffee Beans 1kg",
+            "id": 2,
+            "product": 3,
+            "product_name": "Keyboard",
             "quantity": 1,
-            "price": "18.99",
-            "subtotal": "18.99"
+            "price": "1200.00",
+            "subtotal": "1200.00"
         }
     ],
-    "total_amount": 2018.97,
-    "created_at": "2026-01-15T14:09:54.151420Z"
+    "total_amount": 111200.0,
+    "created_at": "2026-01-15T16:15:18.032691Z"
 }
 ```
 
 
 ✏️ Update Order Status (Admin Only)
 
+`Headers`:Add the Access Token of the Admin in HTTP Header 
+
+```http
+
+Authorization: Bearer <access_token>
+
+```
+
 
 `PATCH /api/orders/{id}/`
+- Admin Can Update the Order status into PLACED,SHIPPED,DELIVERED,CANCELLED ...
 
 
 Request
@@ -611,30 +676,30 @@ Response
 
 ```json 
 {
-    "id": 4,
-    "user": 4,
+    "id": 1,
+    "user": 2,
     "customer_name": "john",
     "status": "SHIPPED",
     "items": [
         {
-            "id": 6,
-            "product": 1,
-            "product_name": "KeyBoard",
+            "id": 1,
+            "product": 2,
+            "product_name": "Laptop",
             "quantity": 2,
-            "price": "999.99",
-            "subtotal": "1999.98"
+            "price": "55000.00",
+            "subtotal": "110000.00"
         },
         {
-            "id": 7,
-            "product": 2,
-            "product_name": "Organic Coffee Beans 1kg",
+            "id": 2,
+            "product": 3,
+            "product_name": "Keyboard",
             "quantity": 1,
-            "price": "18.99",
-            "subtotal": "18.99"
+            "price": "1200.00",
+            "subtotal": "1200.00"
         }
     ],
-    "total_amount": 2018.97,
-    "created_at": "2026-01-15T14:09:54.151420Z"
+    "total_amount": 111200.0,
+    "created_at": "2026-01-15T16:15:18.032691Z"
 }
 ```
 
@@ -652,8 +717,11 @@ DELETE /api/orders/orders/{id}/
 
 ```
 
+-------
 
 ### Project Structure 
+
+------
 
 
 ```
@@ -688,3 +756,38 @@ DELETE /api/orders/orders/{id}/
 
 ```
 
+### Recommended Tools:
+- **Postman** - https://www.postman.com/
+- **Thunder Client** (VS Code Extension)
+- **curl** (Command Line)
+
+### Quick Test Flow:
+`````bash
+# 1. Register a customer
+POST /api/users/register/
+{"username": "john", "password": "pass123", "confirm_password": "pass123"}
+
+# 2. Login as admin (created via createsuperuser)
+POST /api/users/login/
+{"username": "admin", "password": "admin123"}
+
+# 3. Create products (as admin)
+POST /api/products/
+Headers: Authorization: Bearer <admin_token>
+{"name": "Laptop", "price": "999.99", "stock": 10}
+
+# 4. Login as customer
+POST /api/users/login/
+{"username": "john", "password": "pass123"}
+
+# 5. Create order (as customer)
+POST /api/orders/
+Headers: Authorization: Bearer <customer_token>
+{"items": [{"product_id": 1, "quantity": 2}]}
+
+# 6. View orders
+GET /api/orders/
+Headers: Authorization: Bearer <customer_token>
+`````
+
+---
